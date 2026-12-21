@@ -98,7 +98,7 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private fun run(msg: String, f: (IFileService) -> Boolean) {
+    private fun exec(msg: String, f: (IFileService) -> Boolean) {
         val s = svc ?: return
         status.text = "$msg…"
         Thread {
@@ -113,7 +113,7 @@ class MainActivity : Activity() {
                 when (w) {
                     0 -> { clip = "$path/$name"; cut = false; status.text = "В буфере: $name" }
                     1 -> { clip = "$path/$name"; cut = true; status.text = "Вырезано: $name" }
-                    2 -> run("Удаление") { it.delete("$path/$name") }
+                    2 -> exec("Удаление") { it.delete("$path/$name") }
                 }
             }.show()
     }
@@ -122,12 +122,12 @@ class MainActivity : Activity() {
         val c = clip ?: run { status.text = "Буфер пуст"; return }
         val mv = cut
         if (mv) clip = null
-        run("Вставка") { if (mv) it.move(c, path) else it.copy(c, path) }
+        exec("Вставка") { if (mv) it.move(c, path) else it.copy(c, path) }
     }
 
     private fun newDir() {
         val e = EditText(this)
         AlertDialog.Builder(this).setTitle("Новая папка").setView(e)
-            .setPositiveButton("Создать") { _, _ -> run("Создание") { it.mkdir("$path/${e.text}") } }.show()
+            .setPositiveButton("Создать") { _, _ -> exec("Создание") { it.mkdir("$path/${e.text}") } }.show()
     }
 }
